@@ -1,0 +1,14 @@
+# Secrets — never commit these
+.env
+credentials.json
+token.json
+recipients.json
+
+# Generated outputs — disposable, regenerated on each run
+.tmp/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store

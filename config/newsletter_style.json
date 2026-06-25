@@ -1,0 +1,12 @@
+{
+  "brand_name": "The Brief",
+  "logo_url": "",
+  "primary_color": "#1B4FD8",
+  "accent_color": "#F59E0B",
+  "background_color": "#F8FAFF",
+  "text_color": "#1F2937",
+  "heading_font": "Space Grotesk",
+  "body_font": "Inter",
+  "footer_text": "You're receiving this because you opted in.",
+  "unsubscribe_url": "#"
+}
