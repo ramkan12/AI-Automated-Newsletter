@@ -99,6 +99,75 @@ workflows/
 .tmp/newsletters/           Generated outputs (gitignored, regenerated each run)
 ```
 
+## Automated scheduling with Modal
+
+The pipeline runs on a cloud schedule via [Modal](https://modal.com) — no server required, billed only for the seconds it actually runs (~$0.01–0.02 per newsletter).
+
+### How it's deployed
+
+`modal_app.py` wraps the full pipeline in a single Modal function with:
+- **Weekly cron** — runs every Monday at 9:00 AM UTC automatically
+- **Web trigger** — fire a run from any browser without opening a terminal
+
+### One-time Modal setup
+
+**1. Install Modal and authenticate**
+```bash
+pip install modal
+modal token new
+```
+
+**2. Generate Google OAuth token** (opens browser once)
+```bash
+python tools/archive_to_sheets.py --setup
+```
+
+**3. Create two secrets in the [Modal Dashboard](https://modal.com/secrets)**
+
+Secret `newsletter-api-keys`:
+| Key | Source |
+|-----|--------|
+| `ANTHROPIC_API_KEY` | from `.env` |
+| `PERPLEXITY_API_KEY` | from `.env` |
+| `KIE_API_KEY` | from `.env` |
+| `NEWSLETTER_SHEET_ID` | from `.env` |
+
+Secret `newsletter-google-oauth`:
+| Key | Source |
+|-----|--------|
+| `GOOGLE_CREDENTIALS_JSON` | paste contents of `credentials.json` |
+| `GOOGLE_TOKEN_JSON` | paste contents of `token.json` |
+
+**4. Deploy**
+```bash
+modal deploy modal_app.py
+```
+
+### Triggering a run
+
+**From the browser** — bookmark this URL and edit the topic in the address bar:
+```
+https://ramkan12--newsletter-automation-trigger.modal.run?topic=The future of healthcare AI
+```
+Returns `{"status":"started","topic":"..."}` immediately; pipeline runs in the background.
+
+**From the terminal** — blocks until complete, shows live logs:
+```bash
+modal run modal_app.py --topic "The future of healthcare AI"
+```
+
+**Changing the weekly topic** — edit `config/scheduled_topic.json`, then redeploy:
+```bash
+modal deploy modal_app.py
+```
+
+**View logs and run history:** [Modal Dashboard](https://modal.com/apps/ramkan12/main/deployed/newsletter-automation)
+
+### Token refresh
+Google refresh tokens stay valid as long as the app runs at least once every 6 months. If a token ever expires, re-run `python tools/archive_to_sheets.py --setup`, copy the new `token.json` contents into the `GOOGLE_TOKEN_JSON` secret in the Modal Dashboard, and redeploy.
+
+---
+
 ## Architecture
 
 Built on the **WAT framework** — Workflows define the process, the Agent (Claude) orchestrates, and Tools execute deterministically. Probabilistic AI handles writing and reasoning; deterministic Python scripts handle API calls, file I/O, and delivery. This separation keeps each step reliable and debuggable independently.

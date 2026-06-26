@@ -113,18 +113,18 @@ def ensure_headers(spreadsheet_id: str) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        print("Usage: python archive_to_sheets.py '<topic>' '<subject>' [recipients_comma_sep] [preview_path] [status] [notes]")
-        print("\nTo write headers only: python archive_to_sheets.py --setup")
-        sys.exit(1)
-
-    if sys.argv[1] == "--setup":
+    if len(sys.argv) >= 2 and sys.argv[1] == "--setup":
         sid = os.environ.get("NEWSLETTER_SHEET_ID")
         if not sid:
             print("Set NEWSLETTER_SHEET_ID in .env first.")
             sys.exit(1)
         ensure_headers(sid)
         sys.exit(0)
+
+    if len(sys.argv) < 3:
+        print("Usage: python archive_to_sheets.py '<topic>' '<subject>' [recipients_comma_sep] [preview_path] [status] [notes]")
+        print("\nTo write headers only: python archive_to_sheets.py --setup")
+        sys.exit(1)
 
     topic = sys.argv[1]
     subject = sys.argv[2]
