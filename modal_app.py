@@ -52,12 +52,12 @@ def run_pipeline(topic: str = "") -> dict:
     print(f"Starting pipeline for topic: {topic!r}")
 
     # ── Step 1: Research ──────────────────────────────────────────────────────
-    print("[1/5] Researching...")
+    print("[1/4] Researching...")
     from research import research
     research_data = research(topic)
 
     # ── Step 2: Generate infographics in parallel ─────────────────────────────
-    print("[2/5] Generating 3 infographics in parallel...")
+    print("[2/4] Generating 3 infographics in parallel...")
     from generate_infographic import generate_infographic
 
     image_prompts = research_data.get("image_prompts", [])
@@ -83,12 +83,12 @@ def run_pipeline(topic: str = "") -> dict:
         ))
 
     # ── Step 3: Assemble HTML ─────────────────────────────────────────────────
-    print("[3/5] Assembling HTML...")
+    print("[3/4] Assembling HTML...")
     from assemble_html import assemble
     result = assemble(topic, research_data, infographic_paths)
 
     # ── Step 4: Send via Gmail ────────────────────────────────────────────────
-    print("[4/5] Sending via Gmail...")
+    print("[4/4] Sending via Gmail...")
     with open("config/recipients.json") as f:
         recipient_config = json.load(f)
     recipients = recipient_config.get("to", [])
@@ -111,18 +111,6 @@ def run_pipeline(topic: str = "") -> dict:
 
     from send_via_gmail import send_newsletter
     send_newsletter(subject, html_body, plain_text, images_bytes, recipients)
-
-    # ── Step 5: Archive to Sheets ─────────────────────────────────────────────
-    print("[5/5] Archiving to Sheets...")
-    from archive_to_sheets import archive
-    archive(
-        topic=topic,
-        headline=result.get("headline", ""),
-        subject_used=subject,
-        recipients=recipients,
-        preview_path=result.get("preview", ""),
-        status="sent",
-    )
 
     print("Pipeline complete.")
     return {"topic": topic, "subject": subject, "slug": result.get("slug", "")}
